@@ -10,19 +10,6 @@ The core objective of this architecture is to implement a Warm Standby Disaster 
 This project utilizes Terraform Workspaces and a Locals-driven Configuration strategy. This means there is zero code duplication across environments. The infrastructure dynamically adapts its sizing, regions, CIDR blocks, and tags based on the active workspace.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 🌟 Key Design Decisions
 Workspace Isolation: Deploying identical infrastructure to 4 different environments without duplicating a single line of Terraform code.
 
@@ -30,7 +17,7 @@ Multi-Account Security: Uses AWS assume_role (configured via provider aliases) t
 
 High Availability Network: The network module deploys 2 Public Subnets, 2 Private Subnets, and 2 NAT Gateways to ensure an AZ failure in one zone does not take down the VPC.
 
-Enterprise Security Baseline: Automated deployment of GuardDuty, AWS Config, and VPC Flow Logs across all environments.
+Enterprise Security Baseline: Automated deployment of the GuardDuty, AWS Config, and VPC Flow Logs across all environments.
 
 Warm Standby DR: The DR workspace runs an EKS cluster with a min_size of 1. It stays warm and cheap, relying on Karpenter/Cluster Autoscaler to scale up only when Route 53 shifts traffic during a disaster.
 
@@ -53,6 +40,7 @@ terraform-enterprise-infra/
 │
 ├── .gitignore                        # Prevents state files from being committed
 └── README.md                         # You are here!
+
 ⚙️ Environment Configuration (locals.tf)
 Instead of using separate directories or .tfvars files, this repo uses a locals map to define environment-specific parameters. The terraform.workspace name dictates which configuration is applied.
 
