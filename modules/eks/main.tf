@@ -8,11 +8,11 @@ module "eks" {
   vpc_id     = var.vpc_id
   subnet_ids = var.subnet_ids
 
-  enable_irsa                          = true
+  enable_irsa                              = true
   enable_cluster_creator_admin_permissions = true
 
-  endpoint_private_access = true
-  endpoint_public_access  = var.cluster_endpoint_public_access
+  endpoint_private_access      = true
+  endpoint_public_access       = var.cluster_endpoint_public_access
   endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
 
   enabled_log_types                      = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
@@ -27,7 +27,7 @@ module "eks" {
       most_recent = true
     }
     vpc-cni = {
-      most_recent   = true
+      most_recent    = true
       before_compute = true
     }
   }

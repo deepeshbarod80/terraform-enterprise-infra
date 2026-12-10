@@ -21,9 +21,9 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = merge(var.tags, {
-    Name                                      = "${var.env}-public-${count.index + 1}"
+    Name                                        = "${var.env}-public-${count.index + 1}"
     "kubernetes.io/cluster/${var.cluster_name}" = "shared"
-    "kubernetes.io/role/elb"                  = "1"
+    "kubernetes.io/role/elb"                    = "1"
   })
 }
 
@@ -36,9 +36,9 @@ resource "aws_subnet" "private" {
   map_public_ip_on_launch = false
 
   tags = merge(var.tags, {
-    Name                                               = "${var.env}-private-${count.index + 1}"
-    "kubernetes.io/cluster/${var.cluster_name}"       = "shared"
-    "kubernetes.io/role/internal-elb"                 = "1"
+    Name                                        = "${var.env}-private-${count.index + 1}"
+    "kubernetes.io/cluster/${var.cluster_name}" = "shared"
+    "kubernetes.io/role/internal-elb"           = "1"
   })
 }
 
@@ -122,9 +122,9 @@ resource "aws_iam_role" "flow_logs" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect = "Allow"
+      Effect    = "Allow"
       Principal = { Service = "vpc-flow-logs.amazonaws.com" }
-      Action = "sts:AssumeRole"
+      Action    = "sts:AssumeRole"
     }]
   })
   tags = var.tags
@@ -139,13 +139,13 @@ resource "aws_iam_role_policy" "flow_logs" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
-        Action = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "${aws_cloudwatch_log_group.flow_logs[0].arn}:*"
       },
       {
-        Effect = "Allow"
-        Action = ["logs:DescribeLogGroups", "logs:DescribeLogStreams"]
+        Effect   = "Allow"
+        Action   = ["logs:DescribeLogGroups", "logs:DescribeLogStreams"]
         Resource = "*"
       }
     ]

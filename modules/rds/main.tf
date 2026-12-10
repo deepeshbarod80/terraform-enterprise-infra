@@ -24,12 +24,12 @@ resource "aws_security_group" "this" {
     }
   }
 
-    # egress {
-    #   from_port   = 0
-    #   to_port     = 0
-    #   protocol    = "-1"
-    #   cidr_blocks = ["0.0.0.0/0"]
-    # }
+  # egress {
+  #   from_port   = 0
+  #   to_port     = 0
+  #   protocol    = "-1"
+  #   cidr_blocks = ["0.0.0.0/0"]
+  # }
 
   tags = merge(var.tags, { Name = "${var.env}-rds" })
 }
@@ -37,13 +37,13 @@ resource "aws_security_group" "this" {
 resource "aws_db_instance" "primary" {
   count = var.enabled && var.replication_source_db_arn == null ? 1 : 0
 
-  identifier                   = var.identifier
-  engine                       = "postgres"
-  engine_version               = var.engine_version
-  instance_class               = var.instance_class
-  db_name                      = var.database_name
-  username                     = var.master_username
-  manage_master_user_password  = true
+  identifier                  = var.identifier
+  engine                      = "postgres"
+  engine_version              = var.engine_version
+  instance_class              = var.instance_class
+  db_name                     = var.database_name
+  username                    = var.master_username
+  manage_master_user_password = true
 
   allocated_storage     = var.allocated_storage
   max_allocated_storage = var.max_allocated_storage
@@ -57,16 +57,16 @@ resource "aws_db_instance" "primary" {
   publicly_accessible    = false
   multi_az               = var.multi_az
 
-  backup_retention_period = var.backup_retention_period
-  copy_tags_to_snapshot   = true
-  deletion_protection     = var.deletion_protection
-  skip_final_snapshot = false
-  final_snapshot_identifier = "${var.identifier}-final-${random_id.final_snapshot.hex}"
-  auto_minor_version_upgrade = true
+  backup_retention_period     = var.backup_retention_period
+  copy_tags_to_snapshot       = true
+  deletion_protection         = var.deletion_protection
+  skip_final_snapshot         = false
+  final_snapshot_identifier   = "${var.identifier}-final-${random_id.final_snapshot.hex}"
+  auto_minor_version_upgrade  = true
   allow_major_version_upgrade = false
   apply_immediately           = false
 
-  performance_insights_enabled = var.performance_insights_enabled
+  performance_insights_enabled    = var.performance_insights_enabled
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
 
   tags = var.tags
@@ -84,10 +84,10 @@ resource "aws_db_instance" "replica" {
   storage_encrypted      = true
   kms_key_id             = var.kms_key_id
 
-  auto_minor_version_upgrade  = true
-  deletion_protection         = var.deletion_protection
-  skip_final_snapshot        = true
-  copy_tags_to_snapshot      = true
+  auto_minor_version_upgrade   = true
+  deletion_protection          = var.deletion_protection
+  skip_final_snapshot          = true
+  copy_tags_to_snapshot        = true
   performance_insights_enabled = var.performance_insights_enabled
 
   tags = var.tags

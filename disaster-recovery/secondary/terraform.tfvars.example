@@ -46,6 +46,13 @@ enable_observability  = true
 enable_container_insights_alarm = false
 alarm_actions = []
 
+# Route53 DNS Failover Configuration
+zone_id                   = "Z0123456789EXAMPLE"
+record_name               = "app.example.com"
+primary_record_value      = "primary.example.com"
+secondary_record_value    = "secondary.example.com"
+primary_health_check_fqdn = "primary.example.com"
+
 tags = {
   Environment = "production-dr"
   CostCenter  = "Operations"

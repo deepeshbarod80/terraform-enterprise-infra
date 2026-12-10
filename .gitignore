@@ -17,4 +17,9 @@ tfplan
 !*.auto.tfvars.example
 
 # Local backend configuration
-**/backend.hcl
+*.hcl
+!*.tfbackend.example
+
+# Terraform crash logs
+crash.log
+crash.*.log

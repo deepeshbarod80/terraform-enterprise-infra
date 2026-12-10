@@ -4,14 +4,14 @@ data "aws_region" "current" {}
 module "network" {
   source = "../../modules/network"
 
-  env                    = var.env
-  vpc_cidr               = var.vpc_cidr
-  cluster_name           = "${var.env}-eks"
+  env                     = var.env
+  vpc_cidr                = var.vpc_cidr
+  cluster_name            = "${var.env}-eks"
   availability_zone_count = var.availability_zone_count
-  enable_nat_gateway     = var.enable_nat_gateway
-  nat_gateway_per_az     = var.nat_gateway_per_az
-  enable_vpc_flow_logs   = var.enable_vpc_flow_logs
-  tags                   = var.tags
+  enable_nat_gateway      = var.enable_nat_gateway
+  nat_gateway_per_az      = var.nat_gateway_per_az
+  enable_vpc_flow_logs    = var.enable_vpc_flow_logs
+  tags                    = var.tags
 }
 
 module "eks" {
@@ -19,7 +19,7 @@ module "eks" {
   source = "../../modules/eks"
 
   env                                  = var.env
-  cluster_version                     = var.cluster_version
+  cluster_version                      = var.cluster_version
   vpc_id                               = module.network.vpc_id
   subnet_ids                           = module.network.private_subnet_ids
   node_instance_types                  = var.node_instance_types
@@ -36,37 +36,37 @@ module "rds" {
   count  = var.enable_rds ? 1 : 0
   source = "../../modules/rds"
 
-  env                       = var.env
-  vpc_id                    = module.network.vpc_id
-  subnet_ids                = module.network.private_subnet_ids
-  enabled                   = true
-  identifier                = var.rds_identifier
-  instance_class            = var.rds_instance_class
-  engine_version            = var.rds_engine_version
-  database_name             = var.rds_database_name
-  master_username           = var.rds_master_username
-  allocated_storage         = var.rds_allocated_storage
-  max_allocated_storage     = var.rds_max_allocated_storage
-  backup_retention_period   = var.rds_backup_retention_period
-  multi_az                  = var.rds_replication_source_db_arn == null ? var.rds_multi_az : false
-  deletion_protection       = var.rds_deletion_protection
+  env                          = var.env
+  vpc_id                       = module.network.vpc_id
+  subnet_ids                   = module.network.private_subnet_ids
+  enabled                      = true
+  identifier                   = var.rds_identifier
+  instance_class               = var.rds_instance_class
+  engine_version               = var.rds_engine_version
+  database_name                = var.rds_database_name
+  master_username              = var.rds_master_username
+  allocated_storage            = var.rds_allocated_storage
+  max_allocated_storage        = var.rds_max_allocated_storage
+  backup_retention_period      = var.rds_backup_retention_period
+  multi_az                     = var.rds_replication_source_db_arn == null ? var.rds_multi_az : false
+  deletion_protection          = var.rds_deletion_protection
   performance_insights_enabled = var.rds_performance_insights_enabled
-  replication_source_db_arn = var.rds_replication_source_db_arn
-  kms_key_id                = var.rds_kms_key_id
-  allowed_security_group_ids = var.enable_eks ? [module.eks[0].node_security_group_id] : var.rds_allowed_security_group_ids
-  tags                      = var.tags
+  replication_source_db_arn    = var.rds_replication_source_db_arn
+  kms_key_id                   = var.rds_kms_key_id
+  allowed_security_group_ids   = var.enable_eks ? [module.eks[0].node_security_group_id] : var.rds_allowed_security_group_ids
+  tags                         = var.tags
 }
 
 module "security" {
   count  = var.enable_security ? 1 : 0
   source = "../../modules/security"
 
-  env              = var.env
-  account_id       = data.aws_caller_identity.current.account_id
-  region           = data.aws_region.current.region
-  enable_guardduty = var.enable_guardduty
+  env               = var.env
+  account_id        = data.aws_caller_identity.current.account_id
+  region            = data.aws_region.current.region
+  enable_guardduty  = var.enable_guardduty
   enable_aws_config = var.enable_aws_config
-  tags             = var.tags
+  tags              = var.tags
 }
 
 module "observability" {
