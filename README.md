@@ -2,6 +2,14 @@
 
 Reusable Terraform modules for multi-account, multi-region AWS infrastructure, with independent environment roots and a production warm-standby DR foundation.
 
+## 🏗️ Architecture Diagram
+
+<p align="center">
+  <img src="docs/architecture-diagram.svg" alt="AWS multi-region Terraform infrastructure architecture" width="100%" />
+</p>
+
+> **Implementation note:** This diagram reflects the current Terraform examples. RDS and the cross-region replica are optional and disabled by default; enable RDS and configure the replica source ARN to deploy them. Route 53 consumes the configured ALB endpoint values, while the ALBs themselves are external to the resources managed by this repository. The state bucket uses SSE-S3 (AES-256), and Checkov is currently configured with `soft_fail: true`.
+
 ## What changed from the initial repository
 
 - Replaced Terraform workspace-based environment selection with independent roots and isolated remote-state keys.
