@@ -1,0 +1,54 @@
+# DR secondary region. Use the SAME production AWS account unless your design
+# intentionally uses a separate DR account. Replace all placeholders.
+aws_account_id = "000000000000"
+aws_region     = "us-east-1"
+vpc_cidr       = "10.50.0.0/16"
+
+availability_zone_count = 3
+enable_nat_gateway      = true
+nat_gateway_per_az      = true
+enable_vpc_flow_logs    = true
+
+cluster_version = "1.37"
+node_instance_types = ["m6i.large"]
+node_min_size     = 1
+node_desired_size = 1
+node_max_size     = 10
+node_disk_size    = 50
+cluster_endpoint_public_access       = false
+cluster_endpoint_public_access_cidrs = []
+
+enable_eks = true
+# Enable this only after the primary encrypted RDS instance exists.
+enable_rds = false
+rds_identifier                   = "production-dr-postgres"
+rds_instance_class               = "db.r6g.large"
+rds_engine_version               = null
+rds_database_name                = "application"
+rds_master_username              = "dbadmin"
+rds_allocated_storage             = 100
+rds_max_allocated_storage         = 500
+rds_backup_retention_period       = 7
+rds_multi_az                      = false
+rds_deletion_protection           = true
+rds_performance_insights_enabled  = true
+# Set to the ARN of the encrypted primary DB in the source region to create a read replica.
+rds_replication_source_db_arn = null
+# Set a destination-region KMS key ARN if required by your source DB encryption setup.
+rds_kms_key_id                 = null
+rds_allowed_security_group_ids = []
+
+enable_security       = true
+enable_guardduty      = true
+# AWS Config should normally remain in the production account home/primary region.
+enable_aws_config     = false
+enable_observability  = true
+enable_container_insights_alarm = false
+alarm_actions = []
+
+tags = {
+  Environment = "production-dr"
+  CostCenter  = "Operations"
+  Owner       = "SRE-Team"
+  ManagedBy   = "Terraform"
+}

@@ -1,21 +1,54 @@
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 20.0"
+  version = "= 21.30.2"
 
-  cluster_name    = "${var.env}-eks"
-  cluster_version = "1.30"
-  vpc_id          = var.vpc_id
-  subnet_ids      = var.subnet_ids
+  name               = "${var.env}-eks"
+  kubernetes_version = var.cluster_version
 
-  enable_irsa = true
+  vpc_id     = var.vpc_id
+  subnet_ids = var.subnet_ids
+
+  enable_irsa                          = true
+  enable_cluster_creator_admin_permissions = true
+
+  endpoint_private_access = true
+  endpoint_public_access  = var.cluster_endpoint_public_access
+  endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
+
+  enabled_log_types                      = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+  create_cloudwatch_log_group            = true
+  cloudwatch_log_group_retention_in_days = var.log_retention_days
+
+  addons = {
+    coredns = {
+      most_recent = true
+    }
+    kube-proxy = {
+      most_recent = true
+    }
+    vpc-cni = {
+      most_recent   = true
+      before_compute = true
+    }
+  }
 
   eks_managed_node_groups = {
     default = {
-      instance_types = [var.node_instance_type]
+      name           = "${var.env}-default"
+      instance_types = var.node_instance_types
+      capacity_type  = "ON_DEMAND"
       min_size       = var.node_min_size
+      desired_size   = var.node_desired_size
       max_size       = var.node_max_size
-      desired_size   = var.node_min_size
+      disk_size      = var.node_disk_size
+
+      update_config = {
+        max_unavailable_percentage = 33
+      }
+
+      tags = var.tags
     }
   }
+
   tags = var.tags
 }

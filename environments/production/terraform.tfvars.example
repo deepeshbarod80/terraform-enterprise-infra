@@ -1,0 +1,54 @@
+# Copy to terraform.tfvars and replace the account ID before planning.
+aws_account_id = "000000000000"
+aws_region     = "us-west-2"
+vpc_cidr       = "10.40.0.0/16"
+
+availability_zone_count = 3
+enable_nat_gateway      = true
+nat_gateway_per_az      = true
+enable_vpc_flow_logs    = true
+
+cluster_version = "1.37"
+node_instance_types = ["m6i.xlarge"]
+node_min_size     = 3
+node_desired_size = 3
+node_max_size     = 15
+node_disk_size    = 50
+
+# Keep the Kubernetes API private by default. If enabling public access,
+# populate this list with trusted office/VPN CIDRs only (never 0.0.0.0/0).
+cluster_endpoint_public_access       = false
+cluster_endpoint_public_access_cidrs = []
+
+enable_eks = true
+# RDS is disabled by default to avoid accidentally provisioning a database.
+enable_rds = false
+rds_identifier                   = "production-postgres"
+rds_instance_class               = "db.r6g.2xlarge"
+rds_engine_version               = null
+rds_database_name                = "application"
+rds_master_username              = "dbadmin"
+rds_allocated_storage             = 100
+rds_max_allocated_storage         = 500
+rds_backup_retention_period       = 7
+rds_multi_az                      = true
+rds_deletion_protection           = true
+rds_performance_insights_enabled  = true
+rds_replication_source_db_arn     = null
+rds_kms_key_id                    = null
+rds_allowed_security_group_ids    = []
+
+enable_security       = true
+enable_guardduty      = true
+enable_aws_config     = true
+enable_observability  = true
+# Enable only after the CloudWatch Observability add-on/agent is installed.
+enable_container_insights_alarm = false
+alarm_actions = []
+
+tags = {
+  Environment = "production"
+  CostCenter  = "Operations"
+  Owner       = "SRE-Team"
+  ManagedBy   = "Terraform"
+}

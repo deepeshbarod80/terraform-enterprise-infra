@@ -1,0 +1,5 @@
+bucket       = "REPLACE_WITH_UNIQUE_TERRAFORM_STATE_BUCKET"
+key          = "terraform/production-dr/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

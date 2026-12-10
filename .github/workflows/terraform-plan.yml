@@ -1,0 +1,79 @@
+name: Terraform plan
+
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to target
+        required: true
+        type: choice
+        options:
+          - develop
+          - preview
+          - uat
+          - production
+          - production-dr
+
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      TF_STATE_REGION: ${{ vars.TF_STATE_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - name: Select root directory
+        id: root
+        shell: bash
+        run: |
+          case "${{ inputs.environment }}" in
+            develop|preview|uat|production) ROOT="environments/${{ inputs.environment }}" ;;
+            production-dr) ROOT="disaster-recovery/secondary" ;;
+            *) echo "Unsupported environment" >&2; exit 1 ;;
+          esac
+          echo "root=$ROOT" >> "$GITHUB_OUTPUT"
+          test -n "$AWS_ACCOUNT_ID" && test -n "$AWS_REGION" && test -n "$TF_STATE_BUCKET" && test -n "$TF_STATE_REGION"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Initialize and plan
+        working-directory: ${{ steps.root.outputs.root }}
+        run: |
+          cp terraform.tfvars.example terraform.tfvars
+          terraform init -input=false \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="key=terraform/${{ inputs.environment }}/terraform.tfstate" \
+            -backend-config="region=$TF_STATE_REGION" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+          terraform plan -input=false -no-color \
+            -var="aws_account_id=$AWS_ACCOUNT_ID" \
+            -var="aws_region=$AWS_REGION" \
+            -out=tfplan
+
+      - name: Upload plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-${{ inputs.environment }}
+          path: ${{ steps.root.outputs.root }}/tfplan
+          retention-days: 1
