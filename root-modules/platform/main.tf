@@ -10,7 +10,6 @@ module "network" {
   availability_zone_count = var.availability_zone_count
   enable_nat_gateway      = var.enable_nat_gateway
   nat_gateway_per_az      = var.nat_gateway_per_az
-  enable_vpc_flow_logs    = var.enable_vpc_flow_logs
   tags                    = var.tags
 }
 
@@ -52,7 +51,7 @@ module "rds" {
   deletion_protection          = var.rds_deletion_protection
   performance_insights_enabled = var.rds_performance_insights_enabled
   replication_source_db_arn    = var.rds_replication_source_db_arn
-  kms_key_id                   = var.rds_kms_key_id
+  kms_key_id                   = var.rds_kms_key_id != null ? var.rds_kms_key_id : module.kms.key_arn
   allowed_security_group_ids   = var.enable_eks ? [module.eks[0].node_security_group_id] : var.rds_allowed_security_group_ids
   tags                         = var.tags
 }
@@ -78,4 +77,16 @@ module "observability" {
   enable_container_insights_alarm = var.enable_container_insights_alarm
   alarm_actions                   = var.alarm_actions
   tags                            = var.tags
+
+  # --- New inputs for flow logs ---
+  kms_key_arn             = module.kms.key_arn
+  vpc_id                  = module.network.vpc_id
+  enable_vpc_flow_logs    = var.enable_vpc_flow_logs
+  flow_log_retention_days = var.flow_log_retention_days
+}
+
+module "kms" {
+  source = "../../modules/kms"
+  env    = var.env
+  tags   = var.tags
 }

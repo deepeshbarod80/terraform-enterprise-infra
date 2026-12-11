@@ -20,6 +20,12 @@ variable "enable_vpc_flow_logs" {
   type    = bool
   default = true
 }
+
+variable "flow_log_retention_days" {
+  type    = number
+  default = 30
+}
+
 variable "cluster_version" {
   type    = string
   default = "1.37"

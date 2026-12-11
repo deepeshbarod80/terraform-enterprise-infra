@@ -12,8 +12,3 @@ output "private_subnet_ids" {
   description = "Private subnet identifiers."
   value       = aws_subnet.private[*].id
 }
-
-output "flow_log_group_name" {
-  description = "VPC Flow Logs CloudWatch log group name, when enabled."
-  value       = try(aws_cloudwatch_log_group.flow_logs[0].name, null)
-}

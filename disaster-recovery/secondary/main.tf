@@ -6,7 +6,6 @@ module "platform" {
   availability_zone_count              = var.availability_zone_count
   enable_nat_gateway                   = var.enable_nat_gateway
   nat_gateway_per_az                   = var.nat_gateway_per_az
-  enable_vpc_flow_logs                 = var.enable_vpc_flow_logs
   cluster_version                      = var.cluster_version
   node_instance_types                  = var.node_instance_types
   node_min_size                        = var.node_min_size

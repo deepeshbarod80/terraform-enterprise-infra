@@ -57,4 +57,5 @@ jobs:
         with:
           directory: .
           framework: terraform
-          soft_fail: true
+          soft_fail: false # Hard-Fail Checkov to stop pipeline when vul is critical!
+          output_format: cli
