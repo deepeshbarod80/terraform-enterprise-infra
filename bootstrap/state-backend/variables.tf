@@ -7,6 +7,7 @@ variable "state_bucket_name" {
   description = "Globally unique S3 bucket name dedicated to Terraform state."
   type        = string
 }
+
 variable "tags" {
   type    = map(string)
   default = { ManagedBy = "Terraform", Purpose = "Terraform state" }

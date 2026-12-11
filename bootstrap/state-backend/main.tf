@@ -1,3 +1,56 @@
+# ---------- STATE BUCKET ----------
+resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV2_AWS_62:Terraform state bucket is written only by CI runners; no event notification consumer exists
+  #checkov:skip=CKV_AWS_144:State is protected via versioning + prevent_destroy; cross-region replication adds cost without improving recoverability for this single-region control plane
+  #checkov:skip=CKV2_AWS_61:Lifecycle expiration is intentionally NOT applied to Terraform state; state files must be retained indefinitely for audit and rollback
+  bucket        = var.state_bucket_name
+  force_destroy = false
+  tags          = var.tags
+
+  lifecycle { prevent_destroy = true }
+}
+
+resource "aws_s3_bucket_versioning" "state" {
+  bucket = aws_s3_bucket.state.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
+  bucket = aws_s3_bucket.state.id
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = aws_kms_key.state_key.arn
+      sse_algorithm     = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "state" {
+  bucket                  = aws_s3_bucket.state.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_policy" "state" {
+  bucket = aws_s3_bucket.state.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "DenyInsecureTransport"
+      Effect    = "Deny"
+      Principal = "*"
+      Action    = "s3:*"
+      Resource  = [aws_s3_bucket.state.arn, "${aws_s3_bucket.state.arn}/*"]
+      Condition = { Bool = { "aws:SecureTransport" = "false" } }
+    }]
+  })
+}
+
+
 # ---------- LOGS BUCKET (destination for state bucket access logs) ----------
 resource "aws_s3_bucket" "logs" {
   #checkov:skip=CKV2_AWS_62:Logs bucket is a write-only sink for S3 access logs; event notifications would create notification storms with no consumer
