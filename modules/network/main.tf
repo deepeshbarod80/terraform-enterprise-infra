@@ -1,6 +1,10 @@
 data "aws_availability_zones" "available" {
   #checkov:skip=CKV_AWS_?:Read-only data source has no configurable attributes; this is a scanner false positive
   state = "available"
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
 }
 
 data "aws_region" "current" {}

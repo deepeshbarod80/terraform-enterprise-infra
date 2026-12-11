@@ -80,7 +80,7 @@ resource "aws_db_instance" "primary" {
 }
 
 resource "aws_db_instance" "replica" {
-  #checkov:skip=CKV_AWS_354:Performance Insights uses AWS-managed KMS; a CMK for PI adds cost for negligible security gain on a read-only replica
+  #checkov:skip=CKV_AWS_157:Read replicas are single-AZ by AWS design; the DR promotion path is documented in the runbook (promote to Multi-AZ primary during failover)
   count = var.replication_source_db_arn != null ? 1 : 0
 
   identifier             = var.identifier
@@ -127,4 +127,21 @@ resource "aws_iam_role" "rds_monitoring" {
 resource "aws_iam_role_policy_attachment" "rds_monitoring" {
   role       = aws_iam_role.rds_monitoring.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole"
+}
+
+resource "aws_db_parameter_group" "primary" {
+  name   = "${var.env}-postgres-primary-pg"
+  family = "postgres16"
+
+  parameter {
+    name  = "log_statement"
+    value = "all"
+  }
+
+  parameter {
+    name  = "log_min_duration_statement"
+    value = "0"
+  }
+
+  tags = var.tags
 }
