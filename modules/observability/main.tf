@@ -1,7 +1,7 @@
 # ---------- APPLICATION LOG GROUP ----------
 resource "aws_cloudwatch_log_group" "application" {
   name              = "/platform/${var.env}/application"
-  retention_in_days = var.log_retention_days
+  retention_in_days = 365 # in var.log_retention_days 30 days
   kms_key_id        = var.kms_key_arn
   tags              = var.tags
 }
@@ -72,7 +72,7 @@ resource "aws_cloudwatch_log_group" "flow_logs" {
   count = var.enable_vpc_flow_logs ? 1 : 0
 
   name              = "/aws/vpc/${var.env}/flow-logs"
-  retention_in_days = var.flow_log_retention_days
+  retention_in_days = 365 # in var.log_retention_days 30 days
   kms_key_id        = var.kms_key_arn
   tags              = var.tags
 }

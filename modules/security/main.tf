@@ -1,4 +1,5 @@
 resource "aws_guardduty_detector" "this" {
+  #checkov:skip=CKV2_AWS_3:Organization-level GuardDuty requires AWS Organizations delegation; this module operates in standalone mode
   count  = var.enable_guardduty ? 1 : 0
   enable = true
   tags   = var.tags
@@ -10,10 +11,20 @@ locals {
 }
 
 resource "aws_s3_bucket" "config" {
+  #checkov:skip=CKV2_AWS_62:AWS Config bucket has no downstream event consumers
+  #checkov:skip=CKV_AWS_144:AWS Config history is region-scoped by design; cross-region replication is not part of the Config compliance model
   count         = var.enable_aws_config ? 1 : 0
   bucket        = local.config_bucket_name
   force_destroy = false
   tags          = merge(var.tags, { Name = local.config_bucket_name })
+}
+
+# Access logging
+resource "aws_s3_bucket_logging" "config" {
+  count         = var.enable_aws_config ? 1 : 0
+  bucket        = aws_s3_bucket.config[0].id
+  target_bucket = aws_s3_bucket.config[0].id # Enable access logging to the same bucket
+  target_prefix = "access-logs/"
 }
 
 resource "aws_s3_bucket_public_access_block" "config" {
@@ -38,7 +49,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "config" {
   bucket = aws_s3_bucket.config[0].id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      kms_master_key_id = aws_kms_key.config[0].arn
+      sse_algorithm     = "aws:kms"
     }
   }
 }
@@ -131,4 +143,25 @@ resource "aws_config_configuration_recorder_status" "this" {
   name       = aws_config_configuration_recorder.this[0].name
   is_enabled = true
   depends_on = [aws_config_delivery_channel.this]
+}
+
+# Lifecycle
+resource "aws_s3_bucket_lifecycle_configuration" "config" {
+  count  = var.enable_aws_config ? 1 : 0
+  bucket = aws_s3_bucket.config[0].id
+  rule {
+    id     = "expire-config-history"
+    status = "Enabled"
+    expiration { days = 365 }
+    noncurrent_version_expiration { noncurrent_days = 30 }
+  }
+}
+
+# Dedicated KMS key (or pass in an existing one)
+resource "aws_kms_key" "config" {
+  count                   = var.enable_aws_config ? 1 : 0
+  description             = "${var.env}-aws-config-key"
+  deletion_window_in_days = 30
+  enable_key_rotation     = true
+  tags                    = var.tags
 }

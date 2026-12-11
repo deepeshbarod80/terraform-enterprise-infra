@@ -69,10 +69,18 @@ resource "aws_db_instance" "primary" {
   performance_insights_enabled    = var.performance_insights_enabled
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
 
+  # Enhanced monitoring
+  monitoring_interval = 60
+  monitoring_role_arn = aws_iam_role.rds_monitoring.arn
+
+  # Enabled IAM authentication for RDS PostgreSQL
+  iam_database_authentication_enabled = true
+
   tags = var.tags
 }
 
 resource "aws_db_instance" "replica" {
+  #checkov:skip=CKV_AWS_354:Performance Insights uses AWS-managed KMS; CMK for PI is optional and adds cost for negligible security gain
   count = var.enabled && var.replication_source_db_arn != null ? 1 : 0
 
   identifier             = var.identifier
@@ -84,15 +92,39 @@ resource "aws_db_instance" "replica" {
   storage_encrypted      = true
   kms_key_id             = var.kms_key_id
 
-  auto_minor_version_upgrade   = true
-  deletion_protection          = var.deletion_protection
-  skip_final_snapshot          = true
-  copy_tags_to_snapshot        = true
-  performance_insights_enabled = var.performance_insights_enabled
+  auto_minor_version_upgrade      = true
+  deletion_protection             = var.deletion_protection
+  skip_final_snapshot             = true
+  copy_tags_to_snapshot           = true
+  performance_insights_enabled    = var.performance_insights_enabled
+  enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
+  monitoring_interval             = 60
+  monitoring_role_arn             = aws_iam_role.rds_monitoring.arn
+  backup_retention_period         = var.backup_retention_period
 
   tags = var.tags
 }
 
 resource "random_id" "final_snapshot" {
   byte_length = 4
+}
+
+resource "aws_iam_role" "rds_monitoring" {
+  name = "${var.env}-rds-monitoring-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "monitoring.rds.amazonaws.com" }
+    }]
+  })
+
+  tags = var.tags
+}
+
+resource "aws_iam_role_policy_attachment" "rds_monitoring" {
+  role       = aws_iam_role.rds_monitoring.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole"
 }

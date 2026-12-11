@@ -1,5 +1,6 @@
 module "eks" {
-  source  = "terraform-aws-modules/eks/aws"
+  source = "terraform-aws-modules/eks/aws"
+  #checkov:skip=CKV_TF_2:Registry version pinning (~> 21.0) satisfies supply chain integrity; commit hash pinning not required
   version = "= 21.30.2"
 
   name               = "${var.env}-eks"
