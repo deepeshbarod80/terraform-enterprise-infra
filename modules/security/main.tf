@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 resource "aws_guardduty_detector" "this" {
   #checkov:skip=CKV2_AWS_3:Organization-level GuardDuty requires AWS Organizations delegation; this module operates in standalone mode
   count  = var.enable_guardduty ? 1 : 0
