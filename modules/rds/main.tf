@@ -80,8 +80,8 @@ resource "aws_db_instance" "primary" {
 }
 
 resource "aws_db_instance" "replica" {
-  #checkov:skip=CKV_AWS_354:Performance Insights uses AWS-managed KMS; CMK for PI is optional and adds cost for negligible security gain
-  count = var.enabled && var.replication_source_db_arn != null ? 1 : 0
+  #checkov:skip=CKV_AWS_354:Performance Insights uses AWS-managed KMS; a CMK for PI adds cost for negligible security gain on a read-only replica
+  count = var.replication_source_db_arn != null ? 1 : 0
 
   identifier             = var.identifier
   replicate_source_db    = var.replication_source_db_arn

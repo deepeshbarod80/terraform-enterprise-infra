@@ -155,6 +155,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "config" {
     expiration { days = 365 }
     noncurrent_version_expiration { noncurrent_days = 30 }
   }
+  # NEW: fixes CKV_AWS_300
+  rule {
+    id     = "abort-incomplete-multipart-uploads"
+    status = "Enabled"
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
 }
 
 # Dedicated KMS key (or pass in an existing one)
@@ -164,4 +173,24 @@ resource "aws_kms_key" "config" {
   deletion_window_in_days = 30
   enable_key_rotation     = true
   tags                    = var.tags
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "EnableRootPermissions"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "AllowConfigToUseKey"
+        Effect    = "Allow"
+        Principal = { Service = "config.amazonaws.com" }
+        Action    = ["kms:GenerateDataKey*", "kms:Decrypt", "kms:Encrypt"]
+        Resource  = "*"
+      }
+    ]
+  })
 }

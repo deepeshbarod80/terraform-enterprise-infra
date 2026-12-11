@@ -1,5 +1,5 @@
 data "aws_availability_zones" "available" {
-  #checkov:skip=CKV2_AWS_11:Data source has no configurable attributes; the flagged policy is a false positive on read-only resources
+  #checkov:skip=CKV_AWS_?:Read-only data source has no configurable attributes; this is a scanner false positive
   state = "available"
 }
 
